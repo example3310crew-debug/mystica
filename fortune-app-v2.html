@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MYSTICA</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Raleway:wght@200;300;400;500&family=Noto+Sans+JP:wght@200;300;400&family=Noto+Sans+KR:wght@200;300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void: #02010a;
+  --deep: #060414;
+  --cosmos: #0c0820;
+  --nebula1: #1a0a3a;
+  --nebula2: #0a1a3a;
+  --star-white: #f0eaff;
+  --star-blue: #9bb8ff;
+  --star-gold: #ffd97a;
+  --aurora1: #7c3aed;
+  --aurora2: #2563eb;
+  --aurora3: #db2777;
+  --aurora4: #0891b2;
+  --glow-purple: rgba(124,58,237,0.4);
+  --glow-blue: rgba(37,99,235,0.3);
+  --glow-pink: rgba(219,39,119,0.25);
+  --text-primary: #ede9ff;
+  --text-secondary: #a89bc4;
+  --text-dim: #5a5275;
+  --border-subtle: rgba(124,58,237,0.18);
+  --border-glow: rgba(124,58,237,0.45);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--void);
+  color: var(--text-primary);
+  font-family: 'Raleway', 'Noto Sans JP', sans-serif;
+  font-weight: 300;
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ── Canvas starfield ── */
+#starCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ── Aurora background ── */
+.aurora-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.aurora-layer {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0;
+  animation: aurora-drift 20s ease-in-out infinite;
+}
+
+.a1 {
+  width: 70vw; height: 60vh;
+  top: -20%; left: -20%;
+  background: radial-gradient(ellipse, rgba(124,58,237,0.15) 0%, transparent 70%);
+  animation-delay: 0s; animation-duration: 18s;
+}
+.a2 {
+  width: 60vw; height: 70vh;
+  top: 30%; right: -25%;
+  background: radial-gradient(ellipse, rgba(37,99,235,0.12) 0%, transparent 70%);
+  animation-delay: -6s; animation-duration: 22s;
+}
+.a3 {
+  width: 50vw; height: 50vh;
+  bottom: -10%; left: 20%;
+  background: radial-gradient(ellipse, rgba(219,39,119,0.1) 0%, transparent 70%);
+  animation-delay: -12s; animation-duration: 20s;
+}
+.a4 {
+  width: 40vw; height: 40vh;
+  top: 40%; left: 30%;
+  background: radial-gradient(ellipse, rgba(8,145,178,0.08) 0%, transparent 70%);
+  animation-delay: -4s; animation-duration: 25s;
+}
+
+@keyframes aurora-drift {
+  0%   { opacity:0; transform: translate(0,0) scale(1); }
+  20%  { opacity:1; }
+  50%  { transform: translate(5%,3%) scale(1.1); }
+  80%  { opacity:0.8; }
+  100% { opacity:0; transform: translate(0,0) scale(1); }
+}
+
+/* ── Main layout ── */
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 0 24px 100px;
+}
+
+/* ── Header ── */
+.site-header {
+  text-align: center;
+  padding: 70px 0 50px;
+}
+
+.seal {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 32px;
+}
+
+.seal-ring {
+  width: 90px; height: 90px;
+  border-radius: 50%;
+  border: 1px solid rgba(124,58,237,0.4);
+  position: relative;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: seal-rotate 30s linear infinite;
+}
+
+.seal-ring::before {
+  content: '✦ ✦ ✦ ✦ ✦ ✦ ✦ ✦';
+  position: absolute;
+  font-size: 6px;
+  letter-spacing: 8px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  animation: seal-rotate-reverse 30s linear infinite;
+}
+
+.seal-inner {
+  font-size: 36px;
+  filter: drop-shadow(0 0 16px rgba(124,58,237,0.8)) drop-shadow(0 0 32px rgba(219,39,119,0.4));
+  animation: seal-pulse 3s ease-in-out infinite;
+}
+
+@keyframes seal-rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes seal-rotate-reverse { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+@keyframes seal-pulse {
+  0%,100% { transform: scale(1); filter: drop-shadow(0 0 16px rgba(124,58,237,0.8)) drop-shadow(0 0 32px rgba(219,39,119,0.4)); }
+  50% { transform: scale(1.08); filter: drop-shadow(0 0 24px rgba(124,58,237,1)) drop-shadow(0 0 48px rgba(219,39,119,0.6)); }
+}
+
+.site-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 52px;
+  font-weight: 900;
+  letter-spacing: 0.25em;
+  line-height: 1;
+  background: linear-gradient(160deg, #ffd97a 0%, #c4b5fd 35%, #93c5fd 65%, #f9a8d4 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  background-size: 200% 200%;
+  animation: title-shimmer 6s ease infinite;
+}
+
+@keyframes title-shimmer {
+  0%,100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.site-tagline {
+  font-family: 'Raleway', sans-serif;
+  font-weight: 200;
+  font-size: 11px;
+  letter-spacing: 0.45em;
+  color: var(--text-dim);
+  margin-top: 12px;
+  text-transform: uppercase;
+}
+
+/* ── Lang switcher ── */
+.lang-bar {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 44px;
+  flex-wrap: wrap;
+}
+
+.lang-pill {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-radius: 50px;
+  padding: 5px 16px;
+  color: var(--text-dim);
+  font-size: 11px;
+  font-family: 'Raleway', sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+}
+
+.lang-pill:hover {
+  border-color: rgba(124,58,237,0.5);
+  color: var(--text-secondary);
+}
+
+.lang-pill.active {
+  border-color: var(--aurora1);
+  color: #c4b5fd;
+  background: rgba(124,58,237,0.1);
+  box-shadow: 0 0 16px rgba(124,58,237,0.2), inset 0 0 12px rgba(124,58,237,0.05);
+}
+
+/* ── Glass panel ── */
+.glass {
+  background: linear-gradient(135deg, rgba(12,8,32,0.9) 0%, rgba(6,4,20,0.95) 100%);
+  border: 1px solid var(--border-subtle);
+  border-radius: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.4s;
+}
+
+.glass::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(124,58,237,0.6), rgba(219,39,119,0.4), transparent);
+}
+
+.glass:hover {
+  box-shadow: 0 0 40px rgba(124,58,237,0.08);
+}
+
+/* ── Form panel ── */
+.form-panel {
+  padding: 36px 32px 32px;
+  margin-bottom: 16px;
+}
+
+.panel-eyebrow {
+  font-size: 9px;
+  letter-spacing: 0.5em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.panel-eyebrow::before, .panel-eyebrow::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-subtle));
+}
+
+.panel-eyebrow::after {
+  background: linear-gradient(90deg, var(--border-subtle), transparent);
+}
+
+/* ── Input grid ── */
+.input-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field.span2 { grid-column: 1/-1; }
+
+.field-label {
+  font-size: 9px;
+  letter-spacing: 0.35em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.required-star {
+  color: #ff6b9d;
+  font-size: 11px;
+  text-shadow: 0 0 8px rgba(255,107,157,0.6);
+  letter-spacing: 0;
+}
+
+.optional-tag {
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  border: 1px solid rgba(90,82,117,0.4);
+  border-radius: 4px;
+  padding: 1px 5px;
+  opacity: 0.7;
+  text-transform: none;
+}
+
+.field input, .field select {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(124,58,237,0.15);
+  border-radius: 12px;
+  padding: 13px 16px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: 'Raleway', 'Noto Sans JP', sans-serif;
+  font-weight: 300;
+  outline: none;
+  transition: all 0.3s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.field input::placeholder { color: var(--text-dim); }
+
+.field input:focus, .field select:focus {
+  border-color: rgba(124,58,237,0.5);
+  background: rgba(124,58,237,0.05);
+  box-shadow: 0 0 0 3px rgba(124,58,237,0.08), 0 0 20px rgba(124,58,237,0.1);
+}
+
+.field select option { background: #0c0820; color: var(--text-primary); }
+
+/* ── Type selector ── */
+.type-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 24px 0 28px;
+}
+
+.type-card {
+  border: 1px solid rgba(124,58,237,0.15);
+  border-radius: 16px;
+  padding: 20px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+  background: rgba(255,255,255,0.02);
+  position: relative;
+  overflow: hidden;
+}
+
+.type-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(124,58,237,0.15) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.type-card:hover::after, .type-card.on::after { opacity: 1; }
+
+.type-card.on {
+  border-color: rgba(124,58,237,0.5);
+  box-shadow: 0 0 30px rgba(124,58,237,0.15), inset 0 0 20px rgba(124,58,237,0.05);
+}
+
+.type-icon {
+  font-size: 28px;
+  display: block;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 0 8px rgba(124,58,237,0.5));
+  transition: transform 0.3s;
+}
+
+.type-card:hover .type-icon, .type-card.on .type-icon {
+  transform: scale(1.15);
+}
+
+.type-name {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--text-secondary);
+  font-weight: 400;
+  position: relative;
+  z-index: 1;
+}
+
+.type-card.on .type-name { color: #c4b5fd; }
+
+/* ── CTA button ── */
+.cta-btn {
+  width: 100%;
+  padding: 20px;
+  background: transparent;
+  border: 1px solid rgba(124,58,237,0.45);
+  border-radius: 16px;
+  color: var(--text-primary);
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  font-style: italic;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s;
+}
+
+.cta-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg,
+    rgba(124,58,237,0.15) 0%,
+    rgba(37,99,235,0.1) 40%,
+    rgba(219,39,119,0.12) 100%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.cta-btn:hover::before { opacity: 1; }
+
+.cta-btn:hover {
+  border-color: rgba(124,58,237,0.7);
+  box-shadow: 0 0 40px rgba(124,58,237,0.2), 0 0 80px rgba(124,58,237,0.08);
+  transform: translateY(-2px);
+}
+
+.cta-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.cta-inner { position: relative; z-index: 1; }
+
+/* ── Error ── */
+.err {
+  display: none;
+  margin-top: 14px;
+  padding: 12px 18px;
+  background: rgba(239,68,68,0.08);
+  border: 1px solid rgba(239,68,68,0.25);
+  border-radius: 10px;
+  font-size: 12px;
+  color: #fca5a5;
+  text-align: center;
+}
+.err.on { display: block; }
+
+/* ── Loading (Magic Circle) ── */
+.loading-screen {
+  display: none;
+  text-align: center;
+  padding: 60px 20px 40px;
+}
+.loading-screen.on { display: block; }
+
+.magic-circle-wrap {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  margin: 0 auto 36px;
+}
+
+.magic-circle {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 12px rgba(124,58,237,0.5));
+  animation: mc-appear 0.8s cubic-bezier(0.4,0,0.2,1) both;
+}
+
+@keyframes mc-appear {
+  from { opacity:0; transform: scale(0.6) rotate(-30deg); }
+  to   { opacity:1; transform: scale(1) rotate(0deg); }
+}
+
+.mc-ring1 { animation: mc-spin 12s linear infinite; transform-origin: 150px 150px; }
+.mc-ring2 { animation: mc-spin 8s linear infinite reverse; transform-origin: 150px 150px; }
+.mc-ring3 { animation: mc-spin 20s linear infinite; transform-origin: 150px 150px; }
+.mc-hex   { animation: mc-spin 30s linear infinite reverse; transform-origin: 150px 150px; }
+.mc-tri1  { animation: mc-spin 18s linear infinite; transform-origin: 150px 150px; }
+.mc-tri2  { animation: mc-spin 18s linear infinite reverse; transform-origin: 150px 150px; }
+.mc-scan  { animation: mc-spin 2.5s linear infinite; transform-origin: 150px 150px; }
+.mc-ticks { animation: mc-spin 12s linear infinite; transform-origin: 150px 150px; }
+
+.mc-core {
+  animation: mc-core-pulse 2s ease-in-out infinite;
+  transform-origin: 150px 150px;
+}
+.mc-core-inner {
+  animation: mc-core-pulse 1.5s ease-in-out infinite reverse;
+  transform-origin: 150px 150px;
+}
+
+@keyframes mc-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes mc-core-pulse {
+  0%,100% { opacity:0.5; transform: scale(1); }
+  50%     { opacity:1;   transform: scale(1.4); }
+}
+
+/* Rune particles */
+.rune-particle {
+  position: absolute;
+  font-size: 14px;
+  color: rgba(196,181,253,0.6);
+  animation: rune-orbit 4s ease-in-out infinite;
+  pointer-events: none;
+}
+.rp1 { top: 10%; left: 50%; animation-delay: 0s;    color: rgba(196,181,253,0.7); }
+.rp2 { top: 50%; left: 90%; animation-delay: -1s;   color: rgba(249,168,212,0.6); }
+.rp3 { top: 85%; left: 50%; animation-delay: -2s;   color: rgba(147,197,253,0.6); }
+.rp4 { top: 50%; left: 10%; animation-delay: -3s;   color: rgba(253,224,71,0.5); }
+
+@keyframes rune-orbit {
+  0%,100% { transform: translateY(0) scale(1);   opacity:0.4; }
+  50%     { transform: translateY(-8px) scale(1.3); opacity:1; }
+}
+
+/* Phase text */
+.loading-phase {
+  margin-bottom: 16px;
+}
+.phase-line {
+  font-size: 13px;
+  letter-spacing: 0.15em;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+  animation: phase-in 0.5s ease both;
+}
+@keyframes phase-in {
+  from { opacity:0; transform: translateY(8px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+.phase-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.phase-dots span {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: rgba(124,58,237,0.5);
+  animation: dot-bounce 1.2s ease-in-out infinite;
+}
+.phase-dots span:nth-child(2) { animation-delay: 0.2s; }
+.phase-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes dot-bounce {
+  0%,100% { transform: translateY(0); opacity:0.3; }
+  50%     { transform: translateY(-5px); opacity:1; }
+}
+
+.loading-msg {
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  animation: msg-fade 2.5s ease-in-out infinite;
+}
+@keyframes msg-fade {
+  0%,100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+/* ── Result ── */
+.result-wrap {
+  display: none;
+  animation: result-appear 1s cubic-bezier(0.4,0,0.2,1) both;
+}
+.result-wrap.on { display: block; }
+
+@keyframes result-appear {
+  from { opacity:0; transform: translateY(32px) scale(0.98); }
+  to { opacity:1; transform: translateY(0) scale(1); }
+}
+
+/* Result hero */
+.result-hero {
+  text-align: center;
+  padding: 48px 32px 40px;
+  position: relative;
+}
+
+.result-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(124,58,237,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(219,39,119,0.06) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.result-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 18px;
+  border-radius: 50px;
+  border: 1px solid rgba(253,224,71,0.3);
+  font-size: 9px;
+  letter-spacing: 0.4em;
+  color: #fde047;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.result-person {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  background: linear-gradient(135deg, #ffd97a 0%, #c4b5fd 60%, #f9a8d4 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.result-attrs {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+
+.attr-chip {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+  border: 1px solid rgba(124,58,237,0.15);
+  border-radius: 50px;
+  padding: 3px 12px;
+}
+
+/* Divider star */
+.star-divider {
+  text-align: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 10px;
+  letter-spacing: 0.8em;
+  color: var(--text-dim);
+  margin: 0;
+}
+
+/* Result sections */
+.result-section {
+  padding: 30px 32px;
+  border-bottom: 1px solid var(--border-subtle);
+  animation: section-in 0.6s cubic-bezier(0.4,0,0.2,1) both;
+}
+
+.result-section:nth-child(1) { animation-delay: 0.1s; }
+.result-section:nth-child(2) { animation-delay: 0.2s; }
+.result-section:nth-child(3) { animation-delay: 0.3s; }
+.result-section:nth-child(4) { animation-delay: 0.4s; }
+
+@keyframes section-in {
+  from { opacity:0; transform: translateX(-12px); }
+  to { opacity:1; transform: translateX(0); }
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.section-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.s1 .section-dot { background: #c4b5fd; box-shadow: 0 0 8px #c4b5fd; }
+.s2 .section-dot { background: #f9a8d4; box-shadow: 0 0 8px #f9a8d4; }
+.s3 .section-dot { background: #93c5fd; box-shadow: 0 0 8px #93c5fd; }
+.s4 .section-dot { background: #fde047; box-shadow: 0 0 8px #fde047; }
+
+.section-title {
+  font-size: 9px;
+  letter-spacing: 0.45em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+.section-text {
+  font-size: 14px;
+  line-height: 2;
+  color: rgba(237,233,255,0.8);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+}
+
+/* Revival paths */
+.paths-list { display: flex; flex-direction: column; gap: 10px; }
+
+.path-item {
+  display: flex;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(124,58,237,0.12);
+  background: rgba(255,255,255,0.02);
+  transition: all 0.35s;
+  cursor: default;
+  position: relative;
+  overflow: hidden;
+}
+
+.path-item::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 2px;
+}
+
+.path-item:nth-child(1)::before { background: linear-gradient(180deg, #c4b5fd, transparent); }
+.path-item:nth-child(2)::before { background: linear-gradient(180deg, #f9a8d4, transparent); }
+.path-item:nth-child(3)::before { background: linear-gradient(180deg, #93c5fd, transparent); }
+
+.path-item:hover {
+  border-color: rgba(124,58,237,0.3);
+  background: rgba(124,58,237,0.04);
+  transform: translateX(6px);
+}
+
+.path-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.path-item:nth-child(1) .path-num { color: rgba(196,181,253,0.4); }
+.path-item:nth-child(2) .path-num { color: rgba(249,168,212,0.4); }
+.path-item:nth-child(3) .path-num { color: rgba(147,197,253,0.4); }
+
+.path-content {}
+.path-title {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+.path-desc {
+  font-size: 13px;
+  line-height: 1.85;
+  color: rgba(237,233,255,0.65);
+  font-weight: 300;
+}
+
+/* Result footer */
+.result-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 32px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.foot-actions { display: flex; gap: 10px; }
+
+.foot-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 50px;
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 11px;
+  font-family: 'Raleway', sans-serif;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.foot-btn:hover {
+  border-color: rgba(124,58,237,0.4);
+  color: #c4b5fd;
+  background: rgba(124,58,237,0.06);
+}
+
+.again-btn {
+  padding: 9px 22px;
+  border-radius: 50px;
+  border: 1px solid rgba(124,58,237,0.35);
+  background: transparent;
+  color: #c4b5fd;
+  font-size: 11px;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.again-btn:hover {
+  background: rgba(124,58,237,0.1);
+  box-shadow: 0 0 20px rgba(124,58,237,0.15);
+}
+
+.preview-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  background: transparent;
+  border: 1px dashed rgba(124,58,237,0.25);
+  border-radius: 12px;
+  color: var(--text-dim);
+  font-size: 11px;
+  font-family: 'Raleway', sans-serif;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.preview-btn:hover {
+  border-color: rgba(124,58,237,0.5);
+  color: var(--text-secondary);
+  background: rgba(124,58,237,0.04);
+}
+
+/* ── Intro block ── */
+.intro-block {
+  text-align: center;
+  margin-bottom: 28px;
+  padding: 20px 24px;
+  background: rgba(124,58,237,0.04);
+  border: 1px solid rgba(124,58,237,0.12);
+  border-radius: 16px;
+}
+
+.intro-text {
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--text-secondary);
+  font-weight: 300;
+  margin-bottom: 10px;
+}
+
+.intro-note {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .site-title { font-size: 38px; }
+  .wrap { padding: 0 16px 80px; }
+  .form-panel { padding: 28px 20px 24px; }
+  .input-grid { grid-template-columns: 1fr; }
+  .result-hero { padding: 36px 20px 30px; }
+  .result-section { padding: 24px 20px; }
+  .result-foot { padding: 18px 20px; }
+  .result-person { font-size: 26px; }
+  .foot-actions { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="starCanvas"></canvas>
+<div class="aurora-bg">
+  <div class="aurora-layer a1"></div>
+  <div class="aurora-layer a2"></div>
+  <div class="aurora-layer a3"></div>
+  <div class="aurora-layer a4"></div>
+</div>
+
+<div class="wrap">
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="seal">
+      <div class="seal-ring">
+        <div class="seal-inner">🔮</div>
+      </div>
+    </div>
+    <div class="site-title">MYSTICA</div>
+    <div class="site-tagline" id="tagline">cosmic fortune · ai divination</div>
+  </header>
+
+  <!-- Lang -->
+  <div class="lang-bar">
+    <button class="lang-pill active" onclick="setLang('ja',this)">日本語</button>
+    <button class="lang-pill" onclick="setLang('en',this)">English</button>
+    <button class="lang-pill" onclick="setLang('ko',this)">한국어</button>
+    <button class="lang-pill" onclick="setLang('pt',this)">Português</button>
+    <button class="lang-pill" onclick="setLang('ru',this)">Русский</button>
+  </div>
+
+  <!-- Intro -->
+  <div class="intro-block" id="introBlock">
+    <div class="intro-text" id="intro_text">生年月日・MBTI・血液型などの情報を入力するだけで、AIが四柱推命・西洋占星術・数秘術を組み合わせてあなただけの鑑定を行います。</div>
+    <div class="intro-note" id="intro_note">🔒 入力いただいた情報は占い以外の目的には使用しません</div>
+  </div>
+
+  <!-- Form -->
+  <div class="glass form-panel" id="formPanel">
+    <div class="panel-eyebrow" id="eyebrow1">あなたの情報</div>
+
+    <div class="input-grid">
+      <div class="field">
+        <div class="field-label"><span id="lbl_name">お名前</span><span class="required-star">＊</span></div>
+        <input type="text" id="f_name" placeholder="…">
+      </div>
+      <div class="field">
+        <div class="field-label"><span id="lbl_gender">性別</span><span class="required-star">＊</span></div>
+        <select id="f_gender">
+          <option value="female" id="opt_f">女性</option>
+          <option value="male" id="opt_m">男性</option>
+          <option value="other" id="opt_o">その他</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-label"><span id="lbl_birth">生年月日</span><span class="required-star">＊</span></div>
+        <input type="date" id="f_birth">
+      </div>
+      <div class="field">
+        <div class="field-label"><span id="lbl_time">生まれた時刻</span><span class="optional-tag" id="opt_label">任意</span></div>
+        <input type="time" id="f_time">
+      </div>
+      <div class="field">
+        <div class="field-label"><span id="lbl_blood">血液型</span><span class="required-star">＊</span></div>
+        <select id="f_blood">
+          <option value="A">A型</option>
+          <option value="B">B型</option>
+          <option value="O">O型</option>
+          <option value="AB">AB型</option>
+          <option value="unknown" id="opt_unk">不明</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-label"><span id="lbl_nation">国籍</span><span class="required-star">＊</span></div>
+        <select id="f_nation">
+          <option value="Japan">🇯🇵 日本</option>
+          <option value="Korea">🇰🇷 韓国</option>
+          <option value="Brazil">🇧🇷 ブラジル</option>
+          <option value="Russia">🇷🇺 ロシア</option>
+          <option value="USA">🇺🇸 アメリカ</option>
+          <option value="China">🇨🇳 中国</option>
+          <option value="Other">🌍 その他</option>
+        </select>
+      </div>
+      <div class="field span2">
+        <div class="field-label"><span id="lbl_mbti">MBTIタイプ</span><span class="required-star">＊</span></div>
+        <select id="f_mbti">
+          <option value="ENTP-T">ENTP-T</option><option value="ENTP-A">ENTP-A</option>
+          <option value="ENTJ-T">ENTJ-T</option><option value="ENTJ-A">ENTJ-A</option>
+          <option value="ENFP-T">ENFP-T</option><option value="ENFP-A">ENFP-A</option>
+          <option value="ENFJ-T">ENFJ-T</option><option value="ENFJ-A">ENFJ-A</option>
+          <option value="INTP-T">INTP-T</option><option value="INTP-A">INTP-A</option>
+          <option value="INTJ-T">INTJ-T</option><option value="INTJ-A">INTJ-A</option>
+          <option value="INFP-T">INFP-T</option><option value="INFP-A">INFP-A</option>
+          <option value="INFJ-T">INFJ-T</option><option value="INFJ-A">INFJ-A</option>
+          <option value="ESTP-T">ESTP-T</option><option value="ESTP-A">ESTP-A</option>
+          <option value="ESTJ-T">ESTJ-T</option><option value="ESTJ-A">ESTJ-A</option>
+          <option value="ESFP-T">ESFP-T</option><option value="ESFP-A">ESFP-A</option>
+          <option value="ESFJ-T">ESFJ-T</option><option value="ESFJ-A">ESFJ-A</option>
+          <option value="ISTP-T">ISTP-T</option><option value="ISTP-A">ISTP-A</option>
+          <option value="ISTJ-T">ISTJ-T</option><option value="ISTJ-A">ISTJ-A</option>
+          <option value="ISFP-T">ISFP-T</option><option value="ISFP-A">ISFP-A</option>
+          <option value="ISFJ-T">ISFJ-T</option><option value="ISFJ-A">ISFJ-A</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="panel-eyebrow" id="eyebrow2" style="margin-top:8px">占いの種類</div>
+
+    <div class="type-row">
+      <div class="type-card on" id="tc_life" onclick="pickType('lifetime')">
+        <span class="type-icon">🌌</span>
+        <div class="type-name" id="tname_life">生涯占い</div>
+      </div>
+      <div class="type-card" id="tc_month" onclick="pickType('monthly')">
+        <span class="type-icon">🌙</span>
+        <div class="type-name" id="tname_month">月次占い</div>
+      </div>
+    </div>
+
+    <button class="cta-btn" id="ctaBtn" onclick="doFortune()">
+      <span class="cta-inner" id="ctaLabel">✦ 星に問いかける ✦</span>
+    </button>
+    <button class="preview-btn" onclick="showPreview()" id="previewBtn">👁 結果のプレビューを見る</button>
+    <div class="err" id="errBox"></div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-screen" id="loadScreen">
+    <div class="magic-circle-wrap">
+      <svg class="magic-circle" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+        <!-- Outer ring -->
+        <circle class="mc-ring mc-ring1" cx="150" cy="150" r="135" fill="none" stroke="rgba(124,58,237,0.5)" stroke-width="1"/>
+        <!-- Rune tick marks on outer ring -->
+        <g class="mc-ticks">
+          <line x1="150" y1="15" x2="150" y2="28" stroke="rgba(196,181,253,0.6)" stroke-width="1.5"/>
+          <line x1="150" y1="272" x2="150" y2="285" stroke="rgba(196,181,253,0.6)" stroke-width="1.5"/>
+          <line x1="15" y1="150" x2="28" y2="150" stroke="rgba(196,181,253,0.6)" stroke-width="1.5"/>
+          <line x1="272" y1="150" x2="285" y2="150" stroke="rgba(196,181,253,0.6)" stroke-width="1.5"/>
+          <line x1="54" y1="54" x2="63" y2="63" stroke="rgba(196,181,253,0.4)" stroke-width="1"/>
+          <line x1="237" y1="237" x2="246" y2="246" stroke="rgba(196,181,253,0.4)" stroke-width="1"/>
+          <line x1="246" y1="54" x2="237" y2="63" stroke="rgba(196,181,253,0.4)" stroke-width="1"/>
+          <line x1="63" y1="237" x2="54" y2="246" stroke="rgba(196,181,253,0.4)" stroke-width="1"/>
+        </g>
+        <!-- Second ring spinning reverse -->
+        <circle class="mc-ring mc-ring2" cx="150" cy="150" r="115" fill="none" stroke="rgba(219,39,119,0.35)" stroke-width="1" stroke-dasharray="8 6"/>
+        <!-- Third ring -->
+        <circle class="mc-ring mc-ring3" cx="150" cy="150" r="95" fill="none" stroke="rgba(37,99,235,0.4)" stroke-width="0.8"/>
+        <!-- Hexagram (Star of David / 六芒星) -->
+        <polygon class="mc-hex" points="150,45 178,97 234,97 206,145 234,193 178,193 150,245 122,193 66,193 94,145 66,97 122,97"
+          fill="none" stroke="rgba(124,58,237,0.3)" stroke-width="0.8"/>
+        <!-- Inner triangle 1 -->
+        <polygon class="mc-tri1" points="150,55 228,188 72,188"
+          fill="none" stroke="rgba(196,181,253,0.25)" stroke-width="0.8"/>
+        <!-- Inner triangle 2 (inverted) -->
+        <polygon class="mc-tri2" points="150,245 72,112 228,112"
+          fill="none" stroke="rgba(249,168,212,0.25)" stroke-width="0.8"/>
+        <!-- Inner circle -->
+        <circle cx="150" cy="150" r="50" fill="none" stroke="rgba(124,58,237,0.3)" stroke-width="1" stroke-dasharray="4 4"/>
+        <!-- Center glow -->
+        <circle class="mc-core" cx="150" cy="150" r="18" fill="rgba(124,58,237,0.15)"/>
+        <circle class="mc-core-inner" cx="150" cy="150" r="8" fill="rgba(180,130,255,0.5)"/>
+        <!-- Cardinal symbols -->
+        <text x="150" y="40" text-anchor="middle" fill="rgba(196,181,253,0.5)" font-size="10" font-family="serif">☽</text>
+        <text x="150" y="270" text-anchor="middle" fill="rgba(196,181,253,0.5)" font-size="10" font-family="serif">☀</text>
+        <text x="30" y="155" text-anchor="middle" fill="rgba(196,181,253,0.5)" font-size="10" font-family="serif">♄</text>
+        <text x="272" y="155" text-anchor="middle" fill="rgba(196,181,253,0.5)" font-size="10" font-family="serif">♃</text>
+        <!-- Corner symbols -->
+        <text x="62" y="68" text-anchor="middle" fill="rgba(249,168,212,0.4)" font-size="9" font-family="serif">♀</text>
+        <text x="238" y="68" text-anchor="middle" fill="rgba(249,168,212,0.4)" font-size="9" font-family="serif">♂</text>
+        <text x="62" y="238" text-anchor="middle" fill="rgba(249,168,212,0.4)" font-size="9" font-family="serif">☿</text>
+        <text x="238" y="238" text-anchor="middle" fill="rgba(249,168,212,0.4)" font-size="9" font-family="serif">♆</text>
+        <!-- Scanning arc -->
+        <circle class="mc-scan" cx="150" cy="150" r="135" fill="none" stroke="rgba(196,181,253,0.7)" stroke-width="2" stroke-dasharray="30 690"/>
+      </svg>
+      <!-- Floating rune particles -->
+      <div class="rune-particle rp1">✦</div>
+      <div class="rune-particle rp2">◈</div>
+      <div class="rune-particle rp3">⬡</div>
+      <div class="rune-particle rp4">✧</div>
+    </div>
+    <div class="loading-phase" id="loadPhase">
+      <div class="phase-line" id="phaseLine1">🔮 命式を解析中…</div>
+      <div class="phase-dots"><span></span><span></span><span></span></div>
+    </div>
+    <div class="loading-msg" id="loadMsg">星が語りかけています</div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-wrap" id="resultWrap">
+    <div class="glass">
+      <div class="result-hero">
+        <div class="result-badge" id="r_badge">✦ 生涯鑑定 ✦</div>
+        <div class="result-person" id="r_name">—</div>
+        <div class="result-attrs" id="r_attrs"></div>
+      </div>
+
+      <div class="star-divider">· ✦ ·</div>
+
+      <div id="r_body"></div>
+
+      <div class="result-foot">
+        <div class="foot-actions">
+          <button class="foot-btn" onclick="doCopy()">📋 <span id="btn_copy">コピー</span></button>
+          <button class="foot-btn" onclick="window.open('https://www.tiktok.com','_blank')">🎵 TikTok</button>
+        </div>
+        <button class="again-btn" id="btn_again" onclick="doReset()">↩ もう一度</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── Starfield ──
+(function(){
+  const c = document.getElementById('starCanvas');
+  const ctx = c.getContext('2d');
+  let W, H, stars = [];
+
+  function resize(){
+    W = c.width = window.innerWidth;
+    H = c.height = window.innerHeight;
+  }
+
+  function initStars(){
+    stars = [];
+    const count = Math.floor((W*H)/3000);
+    for(let i=0;i<count;i++){
+      const r = Math.random();
+      stars.push({
+        x: Math.random()*W,
+        y: Math.random()*H,
+        r: r < 0.7 ? Math.random()*0.8+0.2 : Math.random()*1.5+0.8,
+        a: Math.random(),
+        da: (Math.random()-0.5)*0.005,
+        color: r < 0.6 ? '#f0eaff' : r < 0.8 ? '#9bb8ff' : r < 0.9 ? '#ffd97a' : '#f9a8d4'
+      });
+    }
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    stars.forEach(s=>{
+      s.a += s.da;
+      if(s.a<=0||s.a>=1) s.da*=-1;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.05, s.a);
+      ctx.fillStyle = s.color;
+      ctx.shadowColor = s.color;
+      ctx.shadowBlur = s.r*3;
+      ctx.beginPath();
+      ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    });
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize',()=>{ resize(); initStars(); });
+  resize(); initStars(); draw();
+})();
+
+// ── i18n ──
+const T = {
+  ja: {
+    eyebrow1:'あなたの情報', eyebrow2:'占いの種類',
+    lbl_name:'お名前', lbl_gender:'性別', lbl_birth:'生年月日',
+    lbl_time:'生まれた時刻', lbl_blood:'血液型', lbl_nation:'国籍', lbl_mbti:'MBTIタイプ',
+    tname_life:'生涯占い', tname_month:'月次占い',
+    cta:'✦ 星に問いかける ✦', load:'星が語りかけています',
+    opt_f:'女性', opt_m:'男性', opt_o:'その他', opt_unk:'不明',
+    err_name:'お名前を入力してください', err_birth:'生年月日を入力してください',
+    badge_life:'✦ 生涯鑑定 ✦', badge_month:'✦ 月次鑑定 ✦',
+    s_overview:'宇宙的本質', s_tendency:'あなたの傾向',
+    s_fortune_life:'生涯の運命', s_fortune_month:'今月の運勢',
+    s_paths:'最短復活ルート',
+    btn_copy:'コピー', btn_again:'↩ もう一度',
+    path_labels:['選択肢 I','選択肢 II','選択肢 III'],
+    optional:'任意',
+    intro_text:'生年月日・MBTI・血液型などの情報を入力するだけで、AIが四柱推命・西洋占星術・数秘術を組み合わせてあなただけの鑑定を行います。',
+    intro_note:'🔒 入力いただいた情報は占い以外の目的には使用しません',
+    tagline:'cosmic fortune · ai divination',
+  },
+  en: {
+    eyebrow1:'Your Profile', eyebrow2:'Reading Type',
+    lbl_name:'Name', lbl_gender:'Gender', lbl_birth:'Date of Birth',
+    lbl_time:'Birth Time', lbl_blood:'Blood Type', lbl_nation:'Nationality', lbl_mbti:'MBTI Type',
+    tname_life:'Lifetime', tname_month:'Monthly',
+    cta:'✦ Consult the Stars ✦', load:'Reading the stars...',
+    opt_f:'Female', opt_m:'Male', opt_o:'Other', opt_unk:'Unknown',
+    err_name:'Please enter your name', err_birth:'Please enter your date of birth',
+    badge_life:'✦ LIFETIME READING ✦', badge_month:'✦ MONTHLY READING ✦',
+    s_overview:'Cosmic Essence', s_tendency:'Your Tendency',
+    s_fortune_life:'Lifetime Destiny', s_fortune_month:'This Month',
+    s_paths:'Revival Paths',
+    btn_copy:'Copy', btn_again:'↩ Again',
+    optional:'Optional',
+    intro_text:'Enter your birth date, MBTI, blood type, and more. Our AI combines Four Pillars, Western astrology, and numerology to create your unique reading.',
+    intro_note:'🔒 Your information is used solely for your fortune reading',
+    path_labels:['Path I','Path II','Path III'],
+    tagline:'cosmic fortune · ai divination',
+  },
+  ko: {
+    eyebrow1:'나의 정보', eyebrow2:'운세 종류',
+    lbl_name:'이름', lbl_gender:'성별', lbl_birth:'생년월일',
+    lbl_time:'태어난 시간', lbl_blood:'혈액형', lbl_nation:'국적', lbl_mbti:'MBTI 유형',
+    tname_life:'평생 운세', tname_month:'월별 운세',
+    cta:'✦ 별에게 묻다 ✦', load:'별이 말을 건네고 있어요',
+    opt_f:'여성', opt_m:'남성', opt_o:'기타', opt_unk:'모름',
+    err_name:'이름을 입력하세요', err_birth:'생년월일을 입력하세요',
+    badge_life:'✦ 평생 감정 ✦', badge_month:'✦ 월간 감정 ✦',
+    s_overview:'우주적 본질', s_tendency:'당신의 경향',
+    s_fortune_life:'평생 운명', s_fortune_month:'이번 달 운세',
+    s_paths:'최단 회복 경로',
+    btn_copy:'복사', btn_again:'↩ 다시',
+    optional:'선택',
+    intro_text:'생년월일, MBTI, 혈액형 등을 입력하면 AI가 사주, 서양 점성술, 수비학을 결합해 나만의 운세를 알려드립니다.',
+    intro_note:'🔒 입력하신 정보는 운세 이외의 목적으로 사용하지 않습니다',
+    path_labels:['경로 Ⅰ','경로 Ⅱ','경로 Ⅲ'],
+    tagline:'cosmic fortune · ai divination',
+  },
+  pt: {
+    eyebrow1:'Seu Perfil', eyebrow2:'Tipo de Leitura',
+    lbl_name:'Nome', lbl_gender:'Gênero', lbl_birth:'Data de Nascimento',
+    lbl_time:'Hora de Nascimento', lbl_blood:'Tipo Sanguíneo', lbl_nation:'Nacionalidade', lbl_mbti:'Tipo MBTI',
+    tname_life:'Vida Toda', tname_month:'Mensal',
+    cta:'✦ Consultar as Estrelas ✦', load:'Lendo as estrelas...',
+    opt_f:'Feminino', opt_m:'Masculino', opt_o:'Outro', opt_unk:'Desconhecido',
+    err_name:'Por favor, insira seu nome', err_birth:'Por favor, insira sua data de nascimento',
+    badge_life:'✦ LEITURA VITALÍCIA ✦', badge_month:'✦ LEITURA MENSAL ✦',
+    s_overview:'Essência Cósmica', s_tendency:'Sua Tendência',
+    s_fortune_life:'Destino de Vida', s_fortune_month:'Este Mês',
+    s_paths:'Caminhos de Renascimento',
+    btn_copy:'Copiar', btn_again:'↩ Novamente',
+    optional:'Opcional',
+    intro_text:'Insira sua data de nascimento, MBTI, tipo sanguíneo e mais. Nossa IA combina Quatro Pilares, astrologia ocidental e numerologia para sua leitura única.',
+    intro_note:'🔒 Suas informações são usadas apenas para sua leitura de fortuna',
+    path_labels:['Caminho I','Caminho II','Caminho III'],
+    tagline:'cosmic fortune · ai divination',
+  },
+  ru: {
+    eyebrow1:'Ваш Профиль', eyebrow2:'Тип Гадания',
+    lbl_name:'Имя', lbl_gender:'Пол', lbl_birth:'Дата рождения',
+    lbl_time:'Время рождения', lbl_blood:'Группа крови', lbl_nation:'Национальность', lbl_mbti:'MBTI тип',
+    tname_life:'На всю жизнь', tname_month:'Ежемесячно',
+    cta:'✦ Спросить Звёзды ✦', load:'Звёзды говорят...',
+    opt_f:'Женский', opt_m:'Мужской', opt_o:'Другое', opt_unk:'Неизвестно',
+    err_name:'Пожалуйста, введите имя', err_birth:'Пожалуйста, введите дату рождения',
+    badge_life:'✦ ПОЖИЗНЕННОЕ ЧТЕНИЕ ✦', badge_month:'✦ ЕЖЕМЕСЯЧНОЕ ЧТЕНИЕ ✦',
+    s_overview:'Космическая Суть', s_tendency:'Ваша Тенденция',
+    s_fortune_life:'Судьба Жизни', s_fortune_month:'Этот Месяц',
+    s_paths:'Пути Возрождения',
+    btn_copy:'Копировать', btn_again:'↩ Снова',
+    optional:'Необяз.',
+    intro_text:'Введите дату рождения, MBTI, группу крови и другое. ИИ объединит Четыре Столпа, западную астрологию и нумерологию для вашего уникального чтения.',
+    intro_note:'🔒 Ваши данные используются исключительно для гадания',
+    path_labels:['Путь I','Путь II','Путь III'],
+    tagline:'cosmic fortune · ai divination',
+  },
+};
+
+let lang = 'ja', ftype = 'lifetime', copyText = '';
+
+function setLang(l, el){
+  lang = l;
+  document.querySelectorAll('.lang-pill').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  applyLang();
+}
+
+function applyLang(){
+  const t = T[lang];
+  const ids = ['eyebrow1','eyebrow2','lbl_name','lbl_gender','lbl_birth','lbl_time',
+    'lbl_blood','lbl_nation','lbl_mbti','tname_life','tname_month',
+    'opt_f','opt_m','opt_o','opt_unk','btn_copy','btn_again','tagline'];
+  ids.forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=t[id]; });
+  const optEl = document.getElementById('opt_label');
+  if(optEl) optEl.textContent = t.optional;
+  const introText = document.getElementById('intro_text');
+  if(introText) introText.textContent = t.intro_text;
+  const introNote = document.getElementById('intro_note');
+  if(introNote) introNote.textContent = t.intro_note;
+  document.getElementById('ctaLabel').textContent = t.cta;
+  document.getElementById('loadMsg').textContent = t.load;
+}
+
+function pickType(type){
+  ftype = type;
+  document.getElementById('tc_life').classList.toggle('on', type==='lifetime');
+  document.getElementById('tc_month').classList.toggle('on', type==='monthly');
+}
+
+async function doFortune(){
+  const t = T[lang];
+  const name = document.getElementById('f_name').value.trim();
+  const birth = document.getElementById('f_birth').value;
+  const btime = document.getElementById('f_time').value;
+  const gender = document.getElementById('f_gender').value;
+  const blood = document.getElementById('f_blood').value;
+  const nation = document.getElementById('f_nation').value;
+  const mbti = document.getElementById('f_mbti').value;
+  const err = document.getElementById('errBox');
+
+  err.classList.remove('on');
+  if(!name){ err.textContent=t.err_name; err.classList.add('on'); return; }
+  if(!birth){ err.textContent=t.err_birth; err.classList.add('on'); return; }
+
+  document.getElementById('formPanel').style.display='none';
+  document.getElementById('loadScreen').classList.add('on');
+  document.getElementById('resultWrap').classList.remove('on');
+
+  // Phase text cycling
+  const phases = {
+    ja: ['🔮 命式を解析中…','⭐ 星座を読み解いています…','🌙 運命の糸を紡いでいます…','✨ 復活ルートを探しています…'],
+    en: ['🔮 Analyzing your birth chart…','⭐ Reading the constellations…','🌙 Weaving the threads of fate…','✨ Finding your revival paths…'],
+    ko: ['🔮 사주를 분석 중…','⭐ 별자리를 읽고 있어요…','🌙 운명의 실을 짜고 있어요…','✨ 회복 경로를 찾고 있어요…'],
+    pt: ['🔮 Analisando seu mapa…','⭐ Lendo as constelações…','🌙 Tecendo os fios do destino…','✨ Encontrando seus caminhos…'],
+    ru: ['🔮 Анализирую карту…','⭐ Читаю созвездия…','🌙 Плету нити судьбы…','✨ Нахожу пути возрождения…'],
+  };
+  let phaseIdx = 0;
+  const phaseEl = document.getElementById('phaseLine1');
+  phaseEl.textContent = phases[lang][0];
+  const phaseTimer = setInterval(()=>{
+    phaseIdx = (phaseIdx+1) % phases[lang].length;
+    phaseEl.style.animation = 'none';
+    phaseEl.offsetHeight;
+    phaseEl.style.animation = 'phase-in 0.5s ease both';
+    phaseEl.textContent = phases[lang][phaseIdx];
+  }, 2200);
+
+  const now = new Date();
+  const monthYear = `${now.getFullYear()}/${now.getMonth()+1}`;
+  const langMap = {ja:'Japanese',en:'English',ko:'Korean',pt:'Portuguese',ru:'Russian'};
+
+  const prompt = `You are MYSTICA, a mystical AI fortune teller combining Eastern and Western divination.
+
+User:
+- Name: ${name}
+- Born: ${birth}${btime?', '+btime:''}
+- Gender: ${gender}
+- Blood Type: ${blood}
+- Nationality: ${nation}
+- MBTI: ${mbti} (T=Turbulent: stress-sensitive, self-conscious; A=Assertive: calm, confident)
+- Reading: ${ftype==='lifetime'?'Lifetime Fortune':'Monthly Fortune for '+monthYear}
+
+Method: Synthesize Four Pillars (四柱推命), Western astrology, MBTI cognitive functions, blood type psychology, and numerology.
+
+Your unique differentiator: After showing their core TENDENCY (what challenges arise from their nature), give 3 concrete REVIVAL PATHS — specific, actionable strategies to overcome those challenges. This is what sets MYSTICA apart.
+
+Respond ENTIRELY in ${langMap[lang]}. ALL text in ${langMap[lang]} only.
+
+Reply ONLY with this JSON (no markdown, no backticks, no preamble):
+{
+  "overview": "2-3 sentences about their cosmic energy and core essence",
+  "tendency": "2-3 sentences about recurring challenges arising from their personality and chart",
+  "${ftype==='lifetime'?'lifetime':'monthly'}": "3-4 sentences of the main fortune reading",
+  "paths": [
+    {"title": "Short path name", "description": "2 sentences of specific, actionable advice"},
+    {"title": "Short path name", "description": "2 sentences of specific, actionable advice"},
+    {"title": "Short path name", "description": "2 sentences of specific, actionable advice"}
+  ]
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content[0].text.replace(/```json|```/g,'').trim();
+    const r = JSON.parse(raw);
+
+    const t2 = T[lang];
+    const fortKey = ftype==='lifetime'?'lifetime':'monthly';
+
+    // Header
+    document.getElementById('r_badge').textContent = ftype==='lifetime'?t2.badge_life:t2.badge_month;
+    document.getElementById('r_name').textContent = name;
+
+    const birthD = new Date(birth);
+    const age = now.getFullYear()-birthD.getFullYear();
+    document.getElementById('r_attrs').innerHTML =
+      `<span class="attr-chip">${mbti}</span>
+       <span class="attr-chip">${blood}</span>
+       <span class="attr-chip">${nation}</span>
+       <span class="attr-chip">${age}</span>`;
+
+    // Body
+    const sFortuneLabel = ftype==='lifetime'?t2.s_fortune_life:t2.s_fortune_month;
+    document.getElementById('r_body').innerHTML = `
+      <div class="result-section s1">
+        <div class="section-head"><div class="section-dot"></div><div class="section-title">${t2.s_overview}</div></div>
+        <div class="section-text">${r.overview}</div>
+      </div>
+      <div class="result-section s2">
+        <div class="section-head"><div class="section-dot"></div><div class="section-title">${t2.s_tendency}</div></div>
+        <div class="section-text">${r.tendency}</div>
+      </div>
+      <div class="result-section s3">
+        <div class="section-head"><div class="section-dot"></div><div class="section-title">${sFortuneLabel}</div></div>
+        <div class="section-text">${r[fortKey]}</div>
+      </div>
+      <div class="result-section s4">
+        <div class="section-head"><div class="section-dot"></div><div class="section-title">${t2.s_paths}</div></div>
+        <div class="paths-list">
+          ${r.paths.map((p,i)=>`
+            <div class="path-item">
+              <div class="path-num">${String(i+1).padStart(2,'0')}</div>
+              <div class="path-content">
+                <div class="path-title">${t2.path_labels[i]} · ${p.title}</div>
+                <div class="path-desc">${p.description}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btn_copy').textContent = t2.btn_copy;
+    document.getElementById('btn_again').textContent = t2.btn_again;
+
+    copyText = `🔮 MYSTICA Fortune\n${name} | ${mbti} | ${blood}\n\n${r.overview}\n\n${r.tendency}\n\n${r[fortKey]}\n\n` +
+      r.paths.map((p,i)=>`[${t2.path_labels[i]}] ${p.title}\n${p.description}`).join('\n\n');
+
+    clearInterval(phaseTimer);
+    document.getElementById('loadScreen').classList.remove('on');
+    document.getElementById('resultWrap').classList.add('on');
+
+  } catch(e) {
+    clearInterval(phaseTimer);
+    document.getElementById('loadScreen').classList.remove('on');
+    document.getElementById('formPanel').style.display='block';
+    const err2 = document.getElementById('errBox');
+    err2.textContent = 'Connection to the cosmos failed. Please try again.';
+    err2.classList.add('on');
+  }
+}
+
+function showPreview(){
+  const t2 = T[lang];
+  document.getElementById('formPanel').style.display='none';
+  document.getElementById('r_badge').textContent = t2.badge_life;
+  document.getElementById('r_name').textContent = '山田 さくら';
+  document.getElementById('r_attrs').innerHTML =
+    `<span class="attr-chip">ENTP-T</span>
+     <span class="attr-chip">A型</span>
+     <span class="attr-chip">Japan</span>
+     <span class="attr-chip">28</span>`;
+
+  document.getElementById('r_body').innerHTML = `
+    <div class="result-section s1">
+      <div class="section-head"><div class="section-dot"></div><div class="section-title">${t2.s_overview}</div></div>
+      <div class="section-text">あなたは木星と火星のエネルギーが強く交差する、稀有な宇宙的存在です。ENTP-Tという気質は、常に新しい可能性を探し求める「永遠の探求者」としての使命を示しています。内なる感受性と外向きの知性が螺旋状に絡み合い、あなたを唯一無二の存在として宇宙に刻み込んでいます。</div>
+    </div>
+    <div class="result-section s2">
+      <div class="section-head"><div class="section-dot"></div><div class="section-title">${t2.s_tendency}</div></div>
+      <div class="section-text">あなたのチャートが示す最大の傾向は「完璧な構想を持ちながらも、実行に移す直前で迷いが生じる」パターンです。ENTP-Tの揺らぎやすさと四柱推命における偏財の影響が重なり、チャンスを目の前にして慎重になりすぎる瞬間が繰り返されています。この傾向に気づくことが、あなたの最大の転換点になるでしょう。</div>
+    </div>
+    <div class="result-section s3">
+      <div class="section-head"><div class="section-dot"></div><div class="section-title">${t2.s_fortune_life}</div></div>
+      <div class="section-text">あなたの人生は「準備期（〜30代前半）」「開花期（30代後半〜40代）」「結実期（50代〜）」の三段階で展開します。現在はまさに準備期の終盤にいます。今感じている焦りや方向性への迷いは、開花直前の宇宙的な収縮エネルギーです。あなたが今の迷いを突き抜けた先には、想像を超えた展開が待っています。</div>
+    </div>
+    <div class="result-section s4">
+      <div class="section-head"><div class="section-dot"></div><div class="section-title">${t2.s_paths}</div></div>
+      <div class="paths-list">
+        <div class="path-item">
+          <div class="path-num">01</div>
+          <div class="path-content">
+            <div class="path-title">${t2.path_labels[0]} · 即行動の法則</div>
+            <div class="path-desc">「もっと準備してから」という思考が出た瞬間、逆に小さな一歩を踏み出してください。ENTP-Tは動き始めることで思考が整理されるタイプ。完璧な計画より、60%の準備での実行があなたを前に進めます。</div>
+          </div>
+        </div>
+        <div class="path-item">
+          <div class="path-num">02</div>
+          <div class="path-content">
+            <div class="path-title">${t2.path_labels[1]} · 信頼できる鏡を持つ</div>
+            <div class="path-desc">あなたの才能は他者との対話の中で最も輝きます。批判ではなく正直なフィードバックをくれる人を1〜2人見つけて、定期的に自分の考えをぶつける習慣をつけてください。これがあなたの迷いを半減させる最短ルートです。</div>
+          </div>
+        </div>
+        <div class="path-item">
+          <div class="path-num">03</div>
+          <div class="path-content">
+            <div class="path-title">${t2.path_labels[2]} · 感情の星読みをする</div>
+            <div class="path-desc">T（Turbulent）の気質を持つあなたは、感情の波が判断を曇らせることがあります。週に一度、感情の状態を書き出す「星読り日記」をつけてください。パターンが見えてくると、自分の感情を「操れる情報」として活用できるようになります。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('resultWrap').classList.add('on');
+}
+
+function doReset(){
+  document.getElementById('resultWrap').classList.remove('on');
+  document.getElementById('formPanel').style.display='block';
+}
+
+function doCopy(){
+  navigator.clipboard.writeText(copyText).catch(()=>{
+    const ta=document.createElement('textarea');
+    ta.value=copyText;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  });
+  const b = document.getElementById('btn_copy');
+  const orig = b.textContent;
+  b.textContent = '✓';
+  setTimeout(()=>b.textContent=orig, 2000);
+}
+
+applyLang();
+</script>
+</body>
+</html>
